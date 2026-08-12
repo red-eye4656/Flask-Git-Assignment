@@ -16,6 +16,10 @@ def api():
 
     return jsonify(data)
 
+@app.route("/todo")
+def todo():
+    return render_template("todo.html")
+
 
 if __name__ == "__main__":
     app.run(debug=True)
