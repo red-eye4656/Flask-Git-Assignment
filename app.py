@@ -1,7 +1,19 @@
-from flask import Flask, jsonify, render_template
+from flask import Flask, jsonify, render_template, request
+from pymongo import MongoClient
+from dotenv import load_dotenv
 import json
+import os
+
+load_dotenv()
 
 app = Flask(__name__)
+
+mongo_uri = os.getenv("MONGO_URI")
+
+client = MongoClient(mongo_uri)
+
+db = client["todo_database"]
+todos_collection = db["todos"]
 
 
 @app.route("/")
@@ -15,6 +27,26 @@ def api():
         data = json.load(file)
 
     return jsonify(data)
+
+
+@app.route("/todo")
+def todo():
+    return render_template("todo.html")
+
+
+@app.route("/submittodoitem", methods=["POST"])
+def submit_todo_item():
+    item_name = request.form.get("itemName")
+    item_description = request.form.get("itemDescription")
+
+    todo = {
+        "itemName": item_name,
+        "itemDescription": item_description
+    }
+
+    todos_collection.insert_one(todo)
+
+    return "To-Do item submitted successfully!"
 
 
 if __name__ == "__main__":
